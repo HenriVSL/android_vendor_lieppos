@@ -3,16 +3,23 @@
     package="com.lieppos.tinyscreen">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- signature permission: granted because the app is platform-signed -->
+    <uses-permission android:name="android.permission.DISABLE_INPUT_DEVICE" />
 
     <application
         android:label="Sub-screen power saver"
         android:hasCode="true"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:directBootAware="true">
 
+        <!-- LOCKED_BOOT_COMPLETED acts before the first unlock; BOOT_COMPLETED
+             repeats it (idempotent) in case the first one ran too early. -->
         <receiver
             android:name=".BootReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:directBootAware="true">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>

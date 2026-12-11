@@ -48,6 +48,14 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.lieppos.microg_restricted_spoofing=false
 endif
 
+# Vanilla and semi: TinyScreenService (apps/TinyScreenService) powers the rear
+# sub-screen off at boot and disables its touch panel, which otherwise shows
+# the stock logo permanently and sends its touches to the main display.
+ifneq ($(filter semi vanilla,$(LIEPPOS_FLAVOR)),)
+PRODUCT_PACKAGES += \
+    TinyScreenService
+endif
+
 # Personal flavor: rear sub-screen app (TinyDisplay, apps/TinyDisplay) and its
 # touch daemon. The daemon's SELinux policy lives in the device tree.
 ifeq ($(LIEPPOS_FLAVOR),personal)
