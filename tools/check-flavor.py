@@ -24,7 +24,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-FLAVORS = ("personal", "semi", "vanilla")
+FLAVORS = ("gapps", "personal", "semi", "vanilla")
 MICROG = ("personal", "semi")
 PARTITIONS = ("system", "system_ext", "product", "vendor")
 MICROG_SIGNER = "9bd06727e62796c0130eb6dab39b73157451582cbd138e86c468acc395d14165"
@@ -198,6 +198,14 @@ def main():
             p = single(name)
             if p and signer(p) == MICROG_SIGNER:
                 fail("microG package %s ships in %s" % (name, flavor))
+        if flavor == "gapps":
+            # MindTheGapps: Play Store and Google Services Framework as APKs
+            # (Play services itself ships in the com.google.android.gmssystem APEX).
+            for name in ("com.android.vending", "com.google.android.gsf"):
+                (ok if name in pkgs else fail)("%s present: %s" % (name, pkgs.get(name)))
+            lfs = [p for v in pkgs.values() for p in v if os.path.getsize(os.path.join(out, p)) < 1024]
+            (fail if lfs else ok)("no tiny APKs (unfetched Git LFS pointers)%s" % (
+                ": " + ", ".join(lfs) if lfs else ""))
         if flavor == "vanilla":
             present = [n for n in ("com.google.android.gms", "com.android.vending",
                                    "com.google.android.gsf") if n in pkgs]
