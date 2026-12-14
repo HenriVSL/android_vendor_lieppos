@@ -1,0 +1,5 @@
+// SystemUI settings for the Infinity X features (LieppOS infx builds).
+runtime_resource_overlay {
+    name: "LiepposInfxSystemUIOverlay",
+    product_specific: true,
+}

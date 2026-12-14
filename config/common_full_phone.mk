@@ -81,3 +81,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # this the framework runs on built-in defaults. Same file as the GSI builds.
 PRODUCT_COPY_FILES += \
     vendor/lieppos/etc/gps.conf:$(TARGET_COPY_OUT_SYSTEM)/etc/gps.conf
+
+# Project Infinity X features, when their sources are in the tree
+ifneq ($(wildcard packages/apps/InfinitySuite/res),)
+$(call inherit-product, vendor/lieppos/config/infinity.mk)
+endif
