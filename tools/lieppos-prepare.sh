@@ -7,6 +7,9 @@
 #
 # 1. Applies vendor/lieppos/patches/lineage-24/<project>/*.patch idempotently:
 #    already applied -> skipped, applies cleanly -> applied, otherwise -> error.
+#    If LIEPPOS_PATCH_OVERRIDES is set and holds lineage-24/<project>/<same name>,
+#    that file is used instead (for trees whose sources differ, e.g. the
+#    Infinity X variant in HenriVSL/lieppos-infx).
 # 2. Fetches and verifies the flavor's pinned prebuilts (tools/fetch-prebuilts.sh),
 #    or for gapps checks that MindTheGapps is synced with its LFS objects.
 #
@@ -33,6 +36,11 @@ for dir in "$patch_root"/*/; do
     [ -d "$TOP/$project" ] || { echo "patch target $project missing" >&2; exit 1; }
     for p in "$dir"*.patch; do
         [ -f "$p" ] || continue
+        ov="${LIEPPOS_PATCH_OVERRIDES:-}/lineage-24/$name/$(basename "$p")"
+        if [ -n "${LIEPPOS_PATCH_OVERRIDES:-}" ] && [ -f "$ov" ]; then
+            echo "patch    override $project: $(basename "$p")"
+            p=$ov
+        fi
         if git_ -C "$TOP/$project" apply --check -R "$p" 2>/dev/null; then
             echo "patch    applied  $project: $(basename "$p")"
         elif git_ -C "$TOP/$project" apply --check "$p" 2>/dev/null; then
